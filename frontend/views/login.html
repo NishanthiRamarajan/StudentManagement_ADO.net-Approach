@@ -1,0 +1,25 @@
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h3 class="card-title mb-1">Sign in</h3><p class="text-muted">Use your institute email and password.</p>
+        <div class="alert alert-danger" id="login-error" ng-if="vm.error">{{ vm.error }}</div>
+        <form name="loginForm" ng-submit="loginForm.$valid && vm.login()" novalidate>
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" class="form-control" ng-model="vm.credentials.email" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input type="password" name="password" class="form-control" ng-model="vm.credentials.password" required>
+          </div>
+          <button class="btn btn-primary w-100" type="submit" ng-disabled="loginForm.$invalid || vm.loading">
+            {{ vm.loading ? 'Signing in...' : 'Login' }}
+          </button>
+        </form>
+        <p class="mt-3 mb-1 text-center"><a id="forgot-link" href="#!/forgot-password">Forgot your password?</a></p>
+        <p class="mb-0 text-center">No account? <a href="#!/register">Register</a></p>
+      </div>
+    </div>
+  </div>
+</div>

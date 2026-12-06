@@ -1,0 +1,143 @@
+<div class="alert alert-danger" id="profile-error" ng-if="vm.error">{{ vm.error }}</div>
+<div class="alert alert-warning" ng-if="vm.warning">{{ vm.warning }}</div>
+<div class="text-muted" ng-if="vm.loading">Loading profile...</div>
+
+<div ng-if="vm.p">
+  <div class="d-flex justify-content-between align-items-center mb-2 no-print">
+    <h2 class="mb-0">{{ vm.isOwn ? 'My profile' : (vm.p.role + ' profile') }}</h2>
+    <button class="btn btn-outline-primary" type="button" ng-click="vm.print()">Print / Save as PDF</button>
+  </div>
+
+  <!-- ============ identity card ============ -->
+  <div class="id-card">
+    <div class="id-top">
+      <div class="avatar">{{ vm.initials(vm.p.name) }}</div>
+      <div>
+        <h2>{{ vm.p.name }}</h2>
+        <div><span class="role-badge">{{ vm.p.role }}</span>
+          <span ng-if="vm.p.department"> &middot; {{ vm.p.department }}</span></div>
+      </div>
+    </div>
+    <dl>
+      <div><dt>Email</dt><dd>{{ vm.p.email }}</dd></div>
+      <div><dt>Date of birth</dt><dd>{{ vm.p.dob | date:'dd MMM yyyy' : 'UTC' }} <span class="text-muted fw-normal">({{ vm.age(vm.p.dob) }} yrs)</span></dd></div>
+      <div ng-if="vm.p.studentId"><dt>Register number</dt><dd>{{ vm.p.registerNumber }}</dd></div>
+      <div ng-if="vm.p.studentId"><dt>Year of study</dt><dd>Year {{ vm.p.year }}</dd></div>
+      <div ng-if="vm.p.studentId"><dt>Student ID</dt><dd>{{ vm.p.studentId }}</dd></div>
+      <div ng-if="vm.p.teacherId"><dt>Employee number</dt><dd>{{ vm.p.employeeNumber }}</dd></div>
+      <div ng-if="vm.p.teacherId"><dt>Teacher ID</dt><dd>{{ vm.p.teacherId }}</dd></div>
+      <div ng-if="vm.p.department"><dt>Department</dt><dd>{{ vm.p.department }}</dd></div>
+    </dl>
+  </div>
+
+  <!-- ============ student: performance summary ============ -->
+  <div ng-if="vm.p.studentId">
+    <div class="row g-3 mt-1">
+      <div class="col-6 col-lg-3"><div class="stat-card"><div class="num">{{ vm.subjects.length }}</div><div class="lbl">Enrolled subjects</div></div></div>
+      <div class="col-6 col-lg-3"><div class="stat-card"><div class="num">{{ vm.average === null ? '-' : vm.average + '%' }}</div><div class="lbl">Average marks</div></div></div>
+      <div class="col-6 col-lg-3"><div class="stat-card"><div class="num">{{ vm.attendance.percent }}%</div><div class="lbl">Attendance</div></div></div>
+      <div class="col-6 col-lg-3"><div class="stat-card"><div class="num">{{ vm.marks.length }}</div><div class="lbl">Exams taken</div></div></div>
+    </div>
+
+    <h3 class="section-title">Enrolled subjects</h3>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Code</th><th>Subject</th><th>Department</th><th>Semester</th></tr></thead>
+      <tbody>
+        <tr ng-repeat="s in vm.subjects"><td>{{ s.subjectCode }}</td><td>{{ s.subjectName }}</td><td>{{ s.department }}</td><td>{{ s.semester }}</td></tr>
+        <tr ng-if="!vm.subjects.length"><td colspan="4" class="empty">Not enrolled in any subject yet.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 class="section-title">Mentor teacher(s)</h3>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Name</th><th>Email</th><th>Department</th><th>Employee no.</th></tr></thead>
+      <tbody>
+        <tr ng-repeat="r in vm.related">
+          <td><a ng-href="#!/teachers/{{ r.id }}">{{ r.name }}</a></td><td>{{ r.email }}</td><td>{{ r.department }}</td><td>{{ r.number }}</td>
+        </tr>
+        <tr ng-if="!vm.related.length"><td colspan="4" class="empty">No mentor assigned yet.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 class="section-title">Marks and grades</h3>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Exam</th><th>Subject</th><th>Marks</th><th>Percentage</th><th>Grade</th></tr></thead>
+      <tbody>
+        <tr ng-repeat="m in vm.marks">
+          <td>{{ m.examName }}</td><td>{{ m.subjectName }}</td><td>{{ m.marksObtained }} / {{ m.totalMarks }}</td>
+          <td><span class="pill" ng-class="vm.percentClass(m.percentage)">{{ m.percentage }}%</span></td>
+          <td><span class="pill">{{ m.grade }}</span></td>
+        </tr>
+        <tr ng-if="!vm.marks.length"><td colspan="5" class="empty">No marks recorded yet.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 class="section-title">Attendance</h3>
+    <div class="row g-3">
+      <div class="col-lg-3">
+        <div class="card h-100"><div class="card-body text-center">
+          <div class="donut" ng-style="vm.donut(vm.attendance.percent)">
+            <div class="hole">{{ vm.attendance.percent }}%<small>attended</small></div>
+          </div>
+          <p class="mt-3 mb-0 small">
+            <span class="pill good">Present {{ vm.attendance.present }}</span>
+            <span class="pill mid">Late {{ vm.attendance.late }}</span>
+            <span class="pill bad">Absent {{ vm.attendance.absent }}</span>
+          </p>
+          <p class="small text-muted mt-2 mb-0" ng-if="vm.attendance.total && vm.attendance.percent < 75">Below the 75% requirement.</p>
+        </div></div>
+      </div>
+      <div class="col-lg-9">
+        <div class="table-wrap"><table class="table">
+          <thead><tr><th>Date</th><th>Subject</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr ng-repeat="a in vm.attendanceRecords | orderBy:'-date' | limitTo:10">
+              <td>{{ a.date | date:'dd MMM yyyy' : 'UTC' }}</td><td>{{ a.subjectName }}</td>
+              <td><span class="pill" ng-class="vm.statusClass(a.status)">{{ a.status }}</span></td>
+            </tr>
+            <tr ng-if="!vm.attendanceRecords.length"><td colspan="3" class="empty">No attendance recorded yet.</td></tr>
+          </tbody>
+        </table></div>
+        <div class="small text-muted mt-1" ng-if="vm.attendanceRecords.length > 10">Showing the latest 10 of {{ vm.attendanceRecords.length }} records.</div>
+      </div>
+    </div>
+
+    <h3 class="section-title">Weekly timetable</h3>
+    <div class="tt-grid">
+      <div class="tt-day" ng-repeat="d in vm.timetableDays">
+        <h6>{{ d.day }}</h6>
+        <div class="tt-slot" ng-repeat="s in d.slots">
+          <div class="time">{{ vm.time(s.start) }} - {{ vm.time(s.end) }}</div>
+          <div>{{ s.subjectName }}</div>
+          <div class="text-muted" ng-if="s.teacherName">{{ s.teacherName }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="empty" ng-if="!vm.timetableDays.length">No classes scheduled.</div>
+  </div>
+
+  <!-- ============ teacher ============ -->
+  <div ng-if="vm.p.teacherId">
+    <h3 class="section-title">Subjects taught</h3>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Code</th><th>Subject</th><th>Department</th><th>Semester</th></tr></thead>
+      <tbody>
+        <tr ng-repeat="s in vm.subjects"><td>{{ s.subjectCode }}</td><td>{{ s.subjectName }}</td><td>{{ s.department }}</td><td>{{ s.semester }}</td></tr>
+        <tr ng-if="!vm.subjects.length"><td colspan="4" class="empty">No subjects assigned yet.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3 class="section-title">Mentored students</h3>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th>Name</th><th>Email</th><th>Department</th><th>Register no.</th></tr></thead>
+      <tbody>
+        <tr ng-repeat="r in vm.related">
+          <td><a ng-href="#!/students/{{ r.id }}">{{ r.name }}</a></td><td>{{ r.email }}</td><td>{{ r.department }}</td><td>{{ r.number }}</td>
+        </tr>
+        <tr ng-if="!vm.related.length"><td colspan="4" class="empty">No students assigned yet.</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+
+  <div class="alert alert-info mt-3" ng-if="vm.p.role === 'Admin'">Administrator account: full access to all records, the dashboard and the admin-create endpoints.</div>
+</div>

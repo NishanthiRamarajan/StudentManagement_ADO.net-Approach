@@ -1,0 +1,24 @@
+<h2 class="mb-1">Search</h2>
+<div class="text-muted mb-3">Find students, teachers and subjects by name, email, register/employee number, code or department.</div>
+
+<form class="toolbar" ng-submit="vm.submit()" role="search">
+  <input type="search" id="search-input" class="form-control grow" placeholder="Type at least 2 characters..." ng-model="vm.query" aria-label="Search">
+  <button class="btn btn-primary" type="submit">Search</button>
+</form>
+
+<div class="alert alert-danger" id="search-error" ng-if="vm.error">{{ vm.error }}</div>
+<div class="alert alert-info" ng-if="vm.tooShort">Please type at least 2 characters.</div>
+<div class="text-muted" ng-if="vm.loading">Searching...</div>
+<div class="empty" id="search-empty" ng-if="vm.searched && !vm.results.length">No results found for &ldquo;{{ vm.query }}&rdquo;.</div>
+
+<div ng-repeat="type in ['Student', 'Teacher', 'Subject']" ng-if="vm.groups[type].length">
+  <h3 class="section-title">{{ type }}s <span class="pill">{{ vm.groups[type].length }}</span></h3>
+  <div class="table-wrap"><table class="table">
+    <tbody>
+      <tr ng-repeat="hit in vm.groups[type]">
+        <td style="width:35%"><a class="hit-link" ng-href="{{ vm.link(hit) }}">{{ hit.title }}</a></td>
+        <td class="text-muted">{{ hit.subtitle }}</td>
+      </tr>
+    </tbody>
+  </table></div>
+</div>

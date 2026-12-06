@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" ng-app="smApp">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Emerald Institute of Technology - Student Management Portal</title>
+  <link rel="icon" href="assets/crest.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/theme.css">
+</head>
+<body ng-controller="NavController as nav">
+
+  <div class="topbar no-print">
+    <div class="wrap">
+      <span>Student Management Portal &middot; Academic Year 2026-27</span>
+      <span>
+        <a href="#!/home">Home</a>
+        <a href="#!/search" ng-if="nav.isLoggedIn()">Search</a>
+        <a href="#!/login" ng-if="!nav.isLoggedIn()">Login</a>
+      </span>
+    </div>
+  </div>
+
+  <header class="brandbar">
+    <div class="wrap">
+      <img class="crest" src="assets/crest.svg" alt="Institute crest">
+      <div>
+        <div class="brand-title">Emerald Institute of Technology</div>
+        <div class="brand-sub">Excellence &middot; Integrity &middot; Innovation</div>
+      </div>
+      <form class="search-box no-print" ng-if="nav.isLoggedIn()" ng-submit="nav.search()" role="search">
+        <input type="search" name="q" placeholder="Search students, teachers, subjects..." ng-model="nav.term" aria-label="Search">
+        <button type="submit">Search</button>
+      </form>
+    </div>
+  </header>
+
+  <nav class="mainnav">
+    <div class="wrap">
+      <ul>
+        <li><a class="item" href="#!/home">Home</a></li>
+        <li ng-if="nav.isLoggedIn()"><a class="item" href="#!/profile">My Profile</a></li>
+        <li ng-if="nav.isLoggedIn()">
+          <button class="item-btn" type="button">People &#9662;</button>
+          <div class="submenu">
+            <a href="#!/students">Students</a>
+            <a href="#!/teachers">Teachers</a>
+          </div>
+        </li>
+        <li ng-if="nav.isLoggedIn()">
+          <button class="item-btn" type="button">Academics &#9662;</button>
+          <div class="submenu">
+            <a href="#!/subjects">Subjects</a>
+            <a href="#!/exams">Examinations</a>
+            <a href="#!/marks">Marks</a>
+            <a href="#!/attendance">Attendance</a>
+            <a href="#!/timetable">Timetable</a>
+          </div>
+        </li>
+        <li ng-if="!nav.isLoggedIn()"><a class="item" href="#!/login">Login</a></li>
+        <li ng-if="!nav.isLoggedIn()"><a class="item" href="#!/register">Register</a></li>
+      </ul>
+      <div class="nav-right" ng-if="nav.isLoggedIn()">
+        <span id="current-user">{{ nav.user().name }}</span>
+        <span class="role-badge">{{ nav.role() }}</span>
+        <a class="btn btn-sm btn-outline-light" href="#!/change-password">Change password</a>
+        <button class="btn btn-sm btn-light" ng-click="nav.logout()">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="wrap py-4">
+    <div class="alert alert-warning" ng-if="$root.authError">{{ $root.authError }}</div>
+    <ng-view></ng-view>
+  </main>
+
+  <footer class="footer no-print">
+    <div class="wrap">
+      &copy; 2026 Emerald Institute of Technology &middot; Student Management Portal &middot;
+      Built with ASP.NET Core Web API, ADO.NET, SQL Server and AngularJS
+    </div>
+  </footer>
+
+  <script src="config.js"></script>
+  <script src="vendor/angular.min.js"></script>
+  <script src="vendor/angular-route.min.js"></script>
+
+  <script src="app/app.js"></script>
+  <script src="app/services/auth.service.js"></script>
+  <script src="app/services/auth.interceptor.js"></script>
+  <script src="app/services/api.services.js"></script>
+  <script src="app/services/table.service.js"></script>
+  <script src="app/controllers/auth.controllers.js"></script>
+  <script src="app/controllers/crud.factory.js"></script>
+  <script src="app/controllers/student.controller.js"></script>
+  <script src="app/controllers/teacher.controller.js"></script>
+  <script src="app/controllers/subject.controller.js"></script>
+  <script src="app/controllers/home.controller.js"></script>
+  <script src="app/controllers/profile.controller.js"></script>
+  <script src="app/controllers/search.controller.js"></script>
+  <script src="app/controllers/academics.controllers.js"></script>
+</body>
+</html>

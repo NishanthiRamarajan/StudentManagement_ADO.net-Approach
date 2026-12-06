@@ -1,0 +1,70 @@
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+  <div>
+    <h2 class="mb-0">Attendance</h2>
+    <div class="text-muted">Daily attendance records.</div>
+  </div>
+  <button class="btn btn-primary no-print" id="add-btn" ng-if="vm.canModify()" ng-click="vm.startAdd()">+ Mark attendance</button>
+</div>
+
+<div class="alert alert-info" id="readonly-note" ng-if="!vm.canModify()">You are logged in as a Student: you can see only your own attendance.</div>
+<div class="alert alert-danger" id="list-error" ng-if="vm.error">{{ vm.error }}</div>
+<div class="alert alert-success" ng-if="vm.success">{{ vm.success }}</div>
+
+<div class="card mb-3" ng-if="vm.form && vm.canModify()">
+  <div class="card-header-emerald">{{ vm.editingId ? 'Edit record' : 'New record' }}</div>
+  <div class="card-body">
+    <form name="itemForm" ng-submit="itemForm.$valid && vm.save()" novalidate>
+      <div class="row g-2">
+        <div class="col-md-4"><label class="form-label">Student</label>
+          <select class="form-select" ng-model="vm.form.studentId" ng-options="s.studentId as (s.name + ' (' + s.registerNumber + ')') for s in vm.lookup.students" required><option value="">Select student</option></select></div>
+        <div class="col-md-3"><label class="form-label">Subject</label>
+          <select class="form-select" ng-model="vm.form.subjectId" ng-options="s.subjectId as s.subjectName for s in vm.lookup.subjects" required><option value="">Select subject</option></select></div>
+        <div class="col-md-3"><label class="form-label">Date</label><input type="date" class="form-control" ng-model="vm.form.attendanceDate" ng-model-options="{ timezone: 'UTC' }" required></div>
+        <div class="col-md-2"><label class="form-label">Status</label>
+          <select class="form-select" ng-model="vm.form.status" ng-options="s for s in vm.statuses" required></select></div>
+      </div>
+      <div class="mt-3">
+        <button class="btn btn-success me-2" type="submit" ng-disabled="itemForm.$invalid">Save</button>
+        <button class="btn btn-secondary" type="button" ng-click="vm.cancel()">Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toolbar no-print">
+  <input type="search" class="form-control grow" placeholder="Search attendance..." ng-model="vm.list.query" ng-change="vm.list.search()" aria-label="Search">
+  <button class="btn btn-outline-primary" type="button" ng-click="vm.exportCsv()" ng-disabled="!vm.list.total">Export CSV</button>
+</div>
+
+<div class="text-muted" ng-if="vm.loading">Loading...</div>
+
+<div class="table-wrap" ng-if="!vm.loading">
+  <table class="table">
+    <thead>
+      <tr>
+        <th class="sortable" ng-click="vm.list.sortBy('studentName')">Student{{ vm.list.arrow('studentName') }}</th>
+        <th class="sortable" ng-click="vm.list.sortBy('registerNumber')">Register no.{{ vm.list.arrow('registerNumber') }}</th>
+        <th class="sortable" ng-click="vm.list.sortBy('subjectName')">Subject{{ vm.list.arrow('subjectName') }}</th>
+        <th class="sortable" ng-click="vm.list.sortBy('attendanceDate')">Date{{ vm.list.arrow('attendanceDate') }}</th>
+        <th class="sortable" ng-click="vm.list.sortBy('status')">Status{{ vm.list.arrow('status') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr ng-repeat="a in vm.list.rows">
+        <td>{{ a.studentName }}</td>
+        <td>{{ a.registerNumber }}</td>
+        <td>{{ a.subjectName }}</td>
+        <td>{{ a.attendanceDate | date:'dd MMM yyyy' : 'UTC' }}</td>
+        <td><span class="pill" ng-class="vm.statusClass(a.status)">{{ a.status }}</span></td>
+      </tr>
+      <tr ng-if="!vm.list.rows.length"><td colspan="5" class="empty">No attendance recorded yet.</td></tr>
+    </tbody>
+  </table>
+  <div class="pager no-print">
+    <span>{{ vm.list.total }} record(s) &middot; page {{ vm.list.page }} of {{ vm.list.pages }}</span>
+    <span>
+      <button class="btn btn-sm btn-outline-primary me-1" ng-click="vm.list.prev()" ng-disabled="vm.list.page <= 1">&laquo; Prev</button>
+      <button class="btn btn-sm btn-outline-primary" ng-click="vm.list.next()" ng-disabled="vm.list.page >= vm.list.pages">Next &raquo;</button>
+    </span>
+  </div>
+</div>

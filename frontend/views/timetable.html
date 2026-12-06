@@ -1,0 +1,49 @@
+<div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-2">
+  <div>
+    <h2 class="mb-0">Timetable</h2>
+    <div class="text-muted">Weekly class schedule.</div>
+  </div>
+</div>
+
+<div class="alert alert-danger" id="list-error" ng-if="vm.error">{{ vm.error }}</div>
+<div class="alert alert-success" ng-if="vm.success">{{ vm.success }}</div>
+
+<div class="toolbar no-print">
+  <input type="search" class="form-control grow" placeholder="Search timetable..." ng-model="vm.list.query" ng-change="vm.list.search()" aria-label="Search">
+  <button class="btn btn-outline-primary" type="button" ng-click="vm.exportCsv()" ng-disabled="!vm.list.total">Export CSV</button>
+</div>
+
+<div class="text-muted" ng-if="vm.loading">Loading...</div>
+
+<div class="table-wrap" ng-if="!vm.loading">
+  <table class="table">
+    <thead>
+      <tr>
+        <th class="sortable" ng-click="vm.list.sortBy('dayOfWeek')">Day{{ vm.list.arrow('dayOfWeek') }}</th>
+        <th>Start</th>
+        <th>End</th>
+        <th class="sortable" ng-click="vm.list.sortBy('subjectName')">Subject{{ vm.list.arrow('subjectName') }}</th>
+        <th class="sortable" ng-click="vm.list.sortBy('teacherName')">Teacher{{ vm.list.arrow('teacherName') }}</th>
+        <th class="sortable" ng-click="vm.list.sortBy('studentName')">Student{{ vm.list.arrow('studentName') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr ng-repeat="t in vm.list.rows">
+        <td>{{ t.dayOfWeek }}</td>
+        <td>{{ vm.time(t.startTime) }}</td>
+        <td>{{ vm.time(t.endTime) }}</td>
+        <td>{{ t.subjectName }}</td>
+        <td>{{ t.teacherName }}</td>
+        <td>{{ t.studentName }}</td>
+      </tr>
+      <tr ng-if="!vm.list.rows.length"><td colspan="6" class="empty">No timetable entries.</td></tr>
+    </tbody>
+  </table>
+  <div class="pager no-print">
+    <span>{{ vm.list.total }} record(s) &middot; page {{ vm.list.page }} of {{ vm.list.pages }}</span>
+    <span>
+      <button class="btn btn-sm btn-outline-primary me-1" ng-click="vm.list.prev()" ng-disabled="vm.list.page <= 1">&laquo; Prev</button>
+      <button class="btn btn-sm btn-outline-primary" ng-click="vm.list.next()" ng-disabled="vm.list.page >= vm.list.pages">Next &raquo;</button>
+    </span>
+  </div>
+</div>

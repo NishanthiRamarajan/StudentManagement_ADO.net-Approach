@@ -1,0 +1,26 @@
+{
+  "name": "student-management-frontend",
+  "version": "2.0.0",
+  "description": "AngularJS frontend (Premium Emerald theme) for the StudentManagement Web API",
+  "private": true,
+  "scripts": {
+    "postinstall": "node scripts/vendor.js",
+    "vendor": "node scripts/vendor.js",
+    "start": "http-server . -p 4200 -c-1",
+    "build": "node scripts/build.js",
+    "test": "karma start karma.conf.js --single-run"
+  },
+  "dependencies": {
+    "angular": "1.8.3",
+    "angular-route": "1.8.3",
+    "bootstrap": "5.3.3"
+  },
+  "devDependencies": {
+    "angular-mocks": "1.8.3",
+    "http-server": "^14.1.1",
+    "jasmine-core": "^4.6.0",
+    "karma": "^6.4.3",
+    "karma-chrome-launcher": "^3.2.0",
+    "karma-jasmine": "^5.1.0"
+  }
+}

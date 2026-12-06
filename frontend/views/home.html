@@ -1,0 +1,109 @@
+<!-- ===================== visitor landing ===================== -->
+<div ng-if="!vm.loggedIn">
+  <section class="hero">
+    <h1>Welcome to the Student Management Portal</h1>
+    <p>One secure place for student profiles, subjects, examinations, marks, attendance and timetables at
+       Emerald Institute of Technology.</p>
+    <a class="btn btn-light btn-lg" href="#!/login">Login</a>
+    <a class="btn btn-outline-light btn-lg" href="#!/register">Create account</a>
+  </section>
+
+  <div class="row g-3 mt-2">
+    <div class="col-md-4"><div class="card feature h-100">
+      <div class="icon">&#127891;</div><h5>Complete student profile</h5>
+      <p class="text-muted mb-0">Personal details, enrolled subjects, mentors, marks, attendance and timetable in one view.</p>
+    </div></div>
+    <div class="col-md-4"><div class="card feature h-100">
+      <div class="icon">&#128274;</div><h5>Secure by design</h5>
+      <p class="text-muted mb-0">JWT authentication, hashed passwords and role-based access for Students, Teachers and Admins.</p>
+    </div></div>
+    <div class="col-md-4"><div class="card feature h-100">
+      <div class="icon">&#128269;</div><h5>Instant search</h5>
+      <p class="text-muted mb-0">Find any student, teacher or subject in seconds, then sort, filter and export to CSV.</p>
+    </div></div>
+  </div>
+
+  <h3 class="section-title">Notice board</h3>
+  <div class="card"><ul class="notice list-unstyled mb-0 p-3">
+    <li ng-repeat="n in vm.notices"><span class="tag">{{ n.tag }}</span>{{ n.text }}</li>
+  </ul></div>
+</div>
+
+<!-- ===================== logged-in overview ===================== -->
+<div ng-if="vm.loggedIn">
+  <section class="hero hero-welcome">
+    <h1>Welcome back, {{ vm.user.name }}</h1>
+    <p class="mb-0">You are signed in as <strong>{{ vm.user.role }}</strong>. Here is today's overview of the institute.</p>
+  </section>
+
+  <div class="alert alert-danger mt-3" id="overview-error" ng-if="vm.error">{{ vm.error }}</div>
+  <div class="text-muted mt-3" ng-if="vm.loading">Loading overview...</div>
+
+  <div ng-if="vm.overview">
+    <div class="row g-3 mt-1">
+      <div class="col-6 col-lg-3"><div class="stat-card"><div class="num">{{ vm.overview.totalStudents }}</div><div class="lbl">Students</div></div></div>
+      <div class="col-6 col-lg-3"><div class="stat-card"><div class="num">{{ vm.overview.totalTeachers }}</div><div class="lbl">Teachers</div></div></div>
+      <div class="col-6 col-lg-3"><div class="stat-card"><div class="num">{{ vm.overview.totalSubjects }}</div><div class="lbl">Subjects</div></div></div>
+      <div class="col-6 col-lg-3"><div class="stat-card"><div class="num">{{ vm.overview.totalExaminations }}</div><div class="lbl">Examinations</div></div></div>
+    </div>
+
+    <div class="row g-3 mt-1">
+      <div class="col-lg-4">
+        <div class="card h-100"><div class="card-header-emerald">Institute attendance</div>
+          <div class="card-body text-center">
+            <div class="donut" ng-style="vm.donut(vm.overview.attendancePercentage)">
+              <div class="hole">{{ vm.overview.attendancePercentage }}%<small>attended</small></div>
+            </div>
+            <p class="text-muted small mt-3 mb-0">Present and late records as a share of all attendance records.</p>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card h-100"><div class="card-header-emerald">Students by department</div>
+          <div class="card-body">
+            <div class="bar-row" ng-repeat="d in vm.overview.studentsByDepartment">
+              <span class="name" title="{{ d.name }}">{{ d.name }}</span>
+              <span class="track"><span class="fill" style="display:block" ng-style="{width: vm.relative(d.value, vm.overview.studentsByDepartment) + '%'}"></span></span>
+              <span class="val">{{ d.value }}</span>
+            </div>
+            <div class="empty" ng-if="!vm.overview.studentsByDepartment.length">No students yet.</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card h-100"><div class="card-header-emerald">Average marks by subject</div>
+          <div class="card-body">
+            <div class="bar-row" ng-repeat="s in vm.overview.averageMarksBySubject">
+              <span class="name" title="{{ s.name }}">{{ s.name }}</span>
+              <span class="track"><span class="fill" style="display:block" ng-style="{width: s.value + '%'}"></span></span>
+              <span class="val">{{ s.value }}%</span>
+            </div>
+            <div class="empty" ng-if="!vm.overview.averageMarksBySubject.length">No marks recorded yet.</div>
+            <p class="small text-muted mb-0" ng-if="vm.overview.averageMarksBySubject.length">Overall average: <strong>{{ vm.overview.averageMarksPercentage }}%</strong></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3 mt-1">
+    <div class="col-lg-7">
+      <div class="card h-100"><div class="card-header-emerald">Notice board</div>
+        <ul class="notice list-unstyled mb-0 p-3">
+          <li ng-repeat="n in vm.notices"><span class="tag">{{ n.tag }}</span>{{ n.text }}</li>
+        </ul>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card h-100"><div class="card-header-emerald">Quick links</div>
+        <div class="quick p-3">
+          <a href="#!/profile">&#128100; My profile</a>
+          <a href="#!/students">&#127891; Students</a>
+          <a href="#!/marks">&#128202; Marks</a>
+          <a href="#!/attendance">&#9989; Attendance</a>
+          <a href="#!/timetable">&#128197; Timetable</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

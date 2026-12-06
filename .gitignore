@@ -1,0 +1,19 @@
+# Visual Studio / .NET
+.vs/
+bin/
+obj/
+*.user
+*.suo
+TestResults/
+coverage*/
+
+# Node / generated frontend files
+node_modules/
+frontend/vendor/
+frontend/dist/
+
+# Secrets never go to git (user-secrets are stored outside the repo anyway)
+appsettings.Production.json
+secrets.json
+*.env
+.env.*
